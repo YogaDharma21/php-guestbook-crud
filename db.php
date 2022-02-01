@@ -6,6 +6,19 @@ function guestbook_db_path(): string
     return __DIR__ . '/data/guestbook.sqlite';
 }
 
+function guestbook_init_schema(PDO $pdo): void
+{
+    $schemaPath = __DIR__ . '/schema.sql';
+    if (!is_file($schemaPath)) {
+        throw new RuntimeException('Missing schema.sql file.');
+    }
+    $sql = file_get_contents($schemaPath);
+    if ($sql === false) {
+        throw new RuntimeException('Failed to read schema.sql.');
+    }
+    $pdo->exec($sql);
+}
+
 function guestbook_connect(?string $dbPath = null): PDO
 {
     $path = $dbPath ?? guestbook_db_path();
@@ -15,5 +28,6 @@ function guestbook_connect(?string $dbPath = null): PDO
     $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 3000');
+    guestbook_init_schema($pdo);
     return $pdo;
 }
