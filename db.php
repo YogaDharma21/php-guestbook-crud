@@ -22,6 +22,12 @@ function guestbook_init_schema(PDO $pdo): void
 function guestbook_connect(?string $dbPath = null): PDO
 {
     $path = $dbPath ?? guestbook_db_path();
+    if ($path !== ':memory:') {
+        $dir = dirname($path);
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException('Could not create database directory: ' . $dir);
+        }
+    }
     $pdo = new PDO('sqlite:' . $path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
