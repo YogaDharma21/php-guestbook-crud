@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 function guestbook_db_path(): string
 {
+    $envPath = getenv('GUESTBOOK_DB_PATH');
+    if (is_string($envPath) && trim($envPath) !== '') {
+        return trim($envPath);
+    }
     return __DIR__ . '/data/guestbook.sqlite';
 }
 
