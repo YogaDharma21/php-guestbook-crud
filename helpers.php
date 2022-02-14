@@ -15,3 +15,30 @@ function normalize_text(string $value): string
 {
     return trim($value);
 }
+
+function validate_entry_input(string $authorName, string $authorEmail, string $message): array
+{
+    $name = normalize_text($authorName);
+    $email = strtolower(normalize_text($authorEmail));
+    $body = normalize_text($message);
+    $errors = [];
+
+    $nameLen = str_len($name);
+    if ($name === '') {
+        $errors['author_name'] = 'Name is required.';
+    } elseif ($nameLen < 2 || $nameLen > 60) {
+        $errors['author_name'] = 'Name must be between 2 and 60 characters.';
+    }
+
+    $bodyLen = str_len($body);
+    if ($body === '') {
+        $errors['message'] = 'Message is required.';
+    } elseif ($bodyLen < 3 || $bodyLen > 500) {
+        $errors['message'] = 'Message must be between 3 and 500 characters.';
+    }
+
+    return [
+        'valid' => $errors === [],
+        'errors' => $errors,
+    ];
+}
