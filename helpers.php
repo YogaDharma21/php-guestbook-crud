@@ -48,3 +48,23 @@ function validate_entry_input(string $authorName, string $authorEmail, string $m
         'errors' => $errors,
     ];
 }
+
+function compute_pagination(int $totalItems, int $page, int $perPage = 5): array
+{
+    $safePerPage = max(1, min(50, $perPage));
+    $safeTotal = max(0, $totalItems);
+    $totalPages = max(1, (int) ceil($safeTotal / $safePerPage));
+    $currentPage = max(1, min($totalPages, $page));
+    $offset = ($currentPage - 1) * $safePerPage;
+    return [
+        'total_items' => $safeTotal,
+        'per_page' => $safePerPage,
+        'total_pages' => $totalPages,
+        'current_page' => $currentPage,
+        'offset' => $offset,
+        'has_prev' => $currentPage > 1,
+        'has_next' => $currentPage < $totalPages,
+        'prev_page' => max(1, $currentPage - 1),
+        'next_page' => min($totalPages, $currentPage + 1),
+    ];
+}
