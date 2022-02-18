@@ -30,6 +30,12 @@ function validate_entry_input(string $authorName, string $authorEmail, string $m
         $errors['author_name'] = 'Name must be between 2 and 60 characters.';
     }
 
+    if ($email !== '') {
+        if (str_len($email) > 120 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['author_email'] = 'Please enter a valid email address.';
+        }
+    }
+
     $bodyLen = str_len($body);
     if ($body === '') {
         $errors['message'] = 'Message is required.';
