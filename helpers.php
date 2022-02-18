@@ -68,3 +68,50 @@ function compute_pagination(int $totalItems, int $page, int $perPage = 5): array
         'next_page' => min($totalPages, $currentPage + 1),
     ];
 }
+
+function ensure_session(): void
+{
+    if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+        session_start();
+    }
+}
+
+function set_flash(string $type, string $text, ?array &$session = null): void
+{
+    if ($session === null) {
+        ensure_session();
+        if (!isset($_SESSION) || !is_array($_SESSION)) {
+            $_SESSION = [];
+        }
+        $_SESSION['_flash'] = ['type' => $type, 'text' => $text];
+        return;
+    }
+    $session['_flash'] = ['type' => $type, 'text' => $text];
+}
+
+function consume_flash(?array &$session = null): ?array
+{
+    if ($session === null) {
+        ensure_session();
+        if (!isset($_SESSION['_flash']) || !is_array($_SESSION['_flash'])) {
+            return null;
+        }
+        $flash = $_SESSION['_flash'];
+        unset($_SESSION['_flash']);
+        return $flash;
+    }
+    if (!isset($session['_flash']) || !is_array($session['_flash'])) {
+        return null;
+    }
+    $flash = $session['_flash'];
+    unset($session['_flash']);
+    return $flash;
+}
+
+function redirect_to(string $location): never
+{
+    if (PHP_SAPI !== 'cli' && !headers_sent()) {
+        header('Location: ' . $location);
+    }
+    exit;
+}
