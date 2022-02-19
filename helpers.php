@@ -115,3 +115,30 @@ function redirect_to(string $location): never
     }
     exit;
 }
+
+function guestbook_csrf_token(?array &$session = null): string
+{
+    if ($session === null) {
+        ensure_session();
+        if (!isset($_SESSION) || !is_array($_SESSION)) {
+            $_SESSION = [];
+        }
+        if (empty($_SESSION['_csrf_token']) || !is_string($_SESSION['_csrf_token'])) {
+            $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['_csrf_token'];
+    }
+    if (empty($session['_csrf_token']) || !is_string($session['_csrf_token'])) {
+        $session['_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $session['_csrf_token'];
+}
+
+function guestbook_verify_csrf(?string $token, ?array &$session = null): bool
+{
+    if (!is_string($token) || $token === '') {
+        return false;
+    }
+    $expected = guestbook_csrf_token($session);
+    return hash_equals($expected, $token);
+}
