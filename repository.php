@@ -27,3 +27,25 @@ function find_entry(PDO $pdo, int $id): ?array
     $row = $stmt->fetch();
     return is_array($row) ? $row : null;
 }
+
+function count_entries(PDO $pdo, string $search = ''): int
+{
+    $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM entries');
+    $stmt->execute();
+    return (int) $stmt->fetchColumn();
+}
+
+function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search = ''): array
+{
+    $safePerPage = $perPage;
+    $total = count_entries($pdo, $search);
+    $pagination = compute_pagination($total, $page, $safePerPage);
+    $sql = 'SELECT id, author_name, author_email, message, created_at, updated_at FROM entries ORDER BY id ASC';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return [
+        'items' => $stmt->fetchAll(),
+        'pagination' => $pagination,
+        'search' => trim($search),
+    ];
+}
