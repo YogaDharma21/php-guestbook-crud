@@ -18,3 +18,12 @@ function create_entry(PDO $pdo, string $authorName, string $authorEmail, string 
     ]);
     return (int) $pdo->lastInsertId();
 }
+
+function find_entry(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare('SELECT id, author_name, author_email, message, created_at, updated_at FROM entries WHERE id = :id LIMIT 1');
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+    $row = $stmt->fetch();
+    return is_array($row) ? $row : null;
+}
