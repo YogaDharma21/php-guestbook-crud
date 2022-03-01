@@ -41,7 +41,10 @@ function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search 
     $total = count_entries($pdo, $search);
     $pagination = compute_pagination($total, $page, $safePerPage);
     $sql = 'SELECT id, author_name, author_email, message, created_at, updated_at FROM entries ORDER BY id ASC';
+    $sql .= ' LIMIT :limit OFFSET :offset';
     $stmt = $pdo->prepare($sql);
+    $stmt->bindValue(':limit', $pagination['per_page']);
+    $stmt->bindValue(':offset', $pagination['offset']);
     $stmt->execute();
     return [
         'items' => $stmt->fetchAll(),
