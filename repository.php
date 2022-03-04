@@ -52,3 +52,19 @@ function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search 
         'search' => trim($search),
     ];
 }
+
+function update_entry(PDO $pdo, int $id, string $authorName, string $authorEmail, string $message, ?string $now = null): bool
+{
+    $ts = $now ?? gmdate('Y-m-d\TH:i:s\Z');
+    $stmt = $pdo->prepare(
+        'UPDATE entries SET author_name = :author_name, author_email = :author_email, message = :message, updated_at = :updated_at WHERE id = :id'
+    );
+    $stmt->execute([
+        ':author_name' => normalize_text($authorName),
+        ':author_email' => strtolower(normalize_text($authorEmail)),
+        ':message' => normalize_text($message),
+        ':updated_at' => $ts,
+        ':id' => $id,
+    ]);
+    return $stmt->rowCount() > 0;
+}
