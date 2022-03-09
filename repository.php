@@ -68,3 +68,11 @@ function update_entry(PDO $pdo, int $id, string $authorName, string $authorEmail
     ]);
     return $stmt->rowCount() > 0;
 }
+
+function delete_entry(PDO $pdo, int $id): bool
+{
+    $stmt = $pdo->prepare('DELETE FROM entries WHERE id = :id');
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->rowCount() > 0;
+}
