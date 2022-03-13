@@ -32,8 +32,9 @@ function count_entries(PDO $pdo, string $search = ''): int
 {
     $trimmed = trim($search);
     if ($trimmed !== '') {
-        $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM entries WHERE author_name LIKE :q OR message LIKE :q');
-        $stmt->execute([':q' => '%' . $trimmed . '%']);
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
+        $stmt = $pdo->prepare("SELECT COUNT(*) AS cnt FROM entries WHERE author_name LIKE :q ESCAPE '!' OR message LIKE :q ESCAPE '!'");
+        $stmt->execute([':q' => '%' . $escaped . '%']);
     } else {
         $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM entries');
         $stmt->execute();
@@ -47,12 +48,13 @@ function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search 
     $total = count_entries($pdo, $search);
     $pagination = compute_pagination($total, $page, $safePerPage);
     $trimmed = trim($search);
-    $where = $trimmed !== '' ? ' WHERE author_name LIKE :q OR message LIKE :q' : '';
+    $where = $trimmed !== '' ? " WHERE author_name LIKE :q ESCAPE '!' OR message LIKE :q ESCAPE '!'" : '';
     $sql = 'SELECT id, author_name, author_email, message, created_at, updated_at FROM entries' . $where . ' ORDER BY created_at DESC, id DESC';
     $sql .= ' LIMIT :limit OFFSET :offset';
     $stmt = $pdo->prepare($sql);
     if ($trimmed !== '') {
-        $stmt->bindValue(':q', '%' . $trimmed . '%', PDO::PARAM_STR);
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
+        $stmt->bindValue(':q', '%' . $escaped . '%', PDO::PARAM_STR);
     }
     $stmt->bindValue(':limit', $pagination['per_page']);
     $stmt->bindValue(':offset', $pagination['offset']);
