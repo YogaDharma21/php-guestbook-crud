@@ -56,8 +56,8 @@ function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search 
         $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
         $stmt->bindValue(':q', '%' . $escaped . '%', PDO::PARAM_STR);
     }
-    $stmt->bindValue(':limit', $pagination['per_page']);
-    $stmt->bindValue(':offset', $pagination['offset']);
+    $stmt->bindValue(':limit', (int) $pagination['per_page'], PDO::PARAM_INT);
+    $stmt->bindValue(':offset', (int) $pagination['offset'], PDO::PARAM_INT);
     $stmt->execute();
     return [
         'items' => $stmt->fetchAll(),
