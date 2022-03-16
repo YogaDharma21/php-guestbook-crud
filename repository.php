@@ -21,6 +21,9 @@ function create_entry(PDO $pdo, string $authorName, string $authorEmail, string 
 
 function find_entry(PDO $pdo, int $id): ?array
 {
+    if ($id <= 0) {
+        return null;
+    }
     $stmt = $pdo->prepare('SELECT id, author_name, author_email, message, created_at, updated_at FROM entries WHERE id = :id LIMIT 1');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
@@ -68,6 +71,9 @@ function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search 
 
 function update_entry(PDO $pdo, int $id, string $authorName, string $authorEmail, string $message, ?string $now = null): bool
 {
+    if ($id <= 0) {
+        return false;
+    }
     $ts = $now ?? gmdate('Y-m-d\TH:i:s\Z');
     $stmt = $pdo->prepare(
         'UPDATE entries SET author_name = :author_name, author_email = :author_email, message = :message, updated_at = :updated_at WHERE id = :id'
@@ -84,6 +90,9 @@ function update_entry(PDO $pdo, int $id, string $authorName, string $authorEmail
 
 function delete_entry(PDO $pdo, int $id): bool
 {
+    if ($id <= 0) {
+        return false;
+    }
     $stmt = $pdo->prepare('DELETE FROM entries WHERE id = :id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
