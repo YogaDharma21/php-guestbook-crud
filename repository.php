@@ -3,6 +3,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
 
+function build_search_clause(string $search): array
+{
+    $trimmed = trim($search);
+    if ($trimmed === '') {
+        return ['sql' => '', 'params' => []];
+    }
+    $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
+    return [
+        'sql' => " WHERE author_name LIKE :q ESCAPE '!' OR message LIKE :q ESCAPE '!'",
+        'params' => [':q' => '%' . $escaped . '%'],
+    ];
+}
+
 function create_entry(PDO $pdo, string $authorName, string $authorEmail, string $message, ?string $now = null): int
 {
     $ts = $now ?? gmdate('Y-m-d\TH:i:s\Z');
@@ -33,15 +46,12 @@ function find_entry(PDO $pdo, int $id): ?array
 
 function count_entries(PDO $pdo, string $search = ''): int
 {
-    $trimmed = trim($search);
-    if ($trimmed !== '') {
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
-        $stmt = $pdo->prepare("SELECT COUNT(*) AS cnt FROM entries WHERE author_name LIKE :q ESCAPE '!' OR message LIKE :q ESCAPE '!'");
-        $stmt->execute([':q' => '%' . $escaped . '%']);
-    } else {
-        $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM entries');
-        $stmt->execute();
+    $clause = build_search_clause($search);
+    $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM entries' . $clause['sql']);
+    foreach ($clause['params'] as $key => $val) {
+        $stmt->bindValue($key, $val, PDO::PARAM_STR);
     }
+    $stmt->execute();
     return (int) $stmt->fetchColumn();
 }
 
@@ -50,14 +60,12 @@ function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search 
     $safePerPage = $perPage;
     $total = count_entries($pdo, $search);
     $pagination = compute_pagination($total, $page, $safePerPage);
-    $trimmed = trim($search);
-    $where = $trimmed !== '' ? " WHERE author_name LIKE :q ESCAPE '!' OR message LIKE :q ESCAPE '!'" : '';
-    $sql = 'SELECT id, author_name, author_email, message, created_at, updated_at FROM entries' . $where . ' ORDER BY created_at DESC, id DESC';
+    $clause = build_search_clause($search);
+    $sql = 'SELECT id, author_name, author_email, message, created_at, updated_at FROM entries' . $clause['sql'] . ' ORDER BY created_at DESC, id DESC';
     $sql .= ' LIMIT :limit OFFSET :offset';
     $stmt = $pdo->prepare($sql);
-    if ($trimmed !== '') {
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
-        $stmt->bindValue(':q', '%' . $escaped . '%', PDO::PARAM_STR);
+    foreach ($clause['params'] as $key => $val) {
+        $stmt->bindValue($key, $val, PDO::PARAM_STR);
     }
     $stmt->bindValue(':limit', (int) $pagination['per_page'], PDO::PARAM_INT);
     $stmt->bindValue(':offset', (int) $pagination['offset'], PDO::PARAM_INT);
