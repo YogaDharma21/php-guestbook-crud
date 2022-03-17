@@ -151,3 +151,32 @@ function format_entry_timestamp(string $iso): string
     }
     return gmdate('Y-m-d H:i', $ts) . ' UTC';
 }
+
+function render_entry_card(array $entry, string $csrfToken): string
+{
+    $id = (int) ($entry['id'] ?? 0);
+    $name = e((string) ($entry['author_name'] ?? ''));
+    $email = trim((string) ($entry['author_email'] ?? ''));
+    $message = nl2br(e((string) ($entry['message'] ?? '')));
+    $created = e(format_entry_timestamp((string) ($entry['created_at'] ?? '')));
+    $updatedRaw = (string) ($entry['updated_at'] ?? '');
+    $createdRaw = (string) ($entry['created_at'] ?? '');
+    $emailHtml = $email !== '' ? '<span class="entry-email">' . e($email) . '</span>' : '';
+    $editedHtml = '';
+    $token = e($csrfToken);
+    return '<article class="card entry-card">'
+        . '<div class="entry-head">'
+        . '<div class="entry-author"><strong>' . $name . '</strong>' . $emailHtml . '</div>'
+        . '<div class="entry-meta"><span class="timestamp">' . $created . '</span>' . $editedHtml . '</div>'
+        . '</div>'
+        . '<p class="entry-body">' . $message . '</p>'
+        . '<div class="entry-actions">'
+        . '<a class="btn btn-ghost" href="edit.php?id=' . $id . '">Edit</a>'
+        . '<form method="post" action="delete.php" class="inline-form">'
+        . '<input type="hidden" name="id" value="' . $id . '">'
+        . '<input type="hidden" name="csrf_token" value="' . $token . '">'
+        . '<button type="submit" class="btn btn-danger">Delete</button>'
+        . '</form>'
+        . '</div>'
+        . '</article>';
+}
