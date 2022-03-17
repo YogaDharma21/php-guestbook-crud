@@ -142,3 +142,12 @@ function guestbook_verify_csrf(?string $token, ?array &$session = null): bool
     $expected = guestbook_csrf_token($session);
     return hash_equals($expected, $token);
 }
+
+function format_entry_timestamp(string $iso): string
+{
+    $ts = strtotime($iso);
+    if ($ts === false) {
+        return $iso;
+    }
+    return gmdate('Y-m-d H:i', $ts) . ' UTC';
+}
