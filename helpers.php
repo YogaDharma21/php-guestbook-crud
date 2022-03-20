@@ -180,3 +180,29 @@ function render_entry_card(array $entry, string $csrfToken): string
         . '</div>'
         . '</article>';
 }
+
+function render_pagination_nav(array $pagination, string $query = ''): string
+{
+    $totalPages = (int) ($pagination['total_pages'] ?? 1);
+    $current = (int) ($pagination['current_page'] ?? 1);
+    if ($totalPages <= 1) {
+        return '';
+    }
+    $qParam = '';
+    $parts = ['<nav class="pagination" aria-label="Guestbook pages">'];
+    if (!empty($pagination['has_prev'])) {
+        $prev = (int) $pagination['prev_page'];
+        $parts[] = '<a class="btn btn-ghost" href="index.php?page=' . $prev . $qParam . '">Previous</a>';
+    } else {
+        $parts[] = '<span class="btn btn-disabled">Previous</span>';
+    }
+    $parts[] = '<span class="page-status">Page ' . $current . ' of ' . $totalPages . '</span>';
+    if (!empty($pagination['has_next'])) {
+        $next = (int) $pagination['next_page'];
+        $parts[] = '<a class="btn btn-ghost" href="index.php?page=' . $next . $qParam . '">Next</a>';
+    } else {
+        $parts[] = '<span class="btn btn-disabled">Next</span>';
+    }
+    $parts[] = '</nav>';
+    return implode('', $parts);
+}
