@@ -8,6 +8,9 @@ function e(string $value): string
 
 function str_len(string $value): int
 {
+    if (function_exists('mb_strlen')) {
+        return mb_strlen($value, 'UTF-8');
+    }
     return strlen($value);
 }
 
