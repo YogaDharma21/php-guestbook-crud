@@ -16,7 +16,9 @@ function str_len(string $value): int
 
 function normalize_text(string $value): string
 {
-    return trim($value);
+    $normalized = str_replace(["\r\n", "\r"], "\n", trim($value));
+    $cleaned = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $normalized);
+    return is_string($cleaned) ? $cleaned : $normalized;
 }
 
 function validate_entry_input(string $authorName, string $authorEmail, string $message): array
