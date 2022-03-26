@@ -51,6 +51,11 @@ function validate_entry_input(string $authorName, string $authorEmail, string $m
     return [
         'valid' => $errors === [],
         'errors' => $errors,
+        'data' => [
+            'author_name' => $name,
+            'author_email' => $email,
+            'message' => $body,
+        ],
     ];
 }
 
