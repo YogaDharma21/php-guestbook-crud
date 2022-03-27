@@ -82,7 +82,7 @@ function update_entry(PDO $pdo, int $id, string $authorName, string $authorEmail
     if ($id <= 0) {
         return false;
     }
-    $ts = $now ?? gmdate('Y-m-d\TH:i:s\Z');
+    $ts = ($now !== null && $now !== '') ? $now : gmdate('Y-m-d\TH:i:s\Z');
     $stmt = $pdo->prepare(
         'UPDATE entries SET author_name = :author_name, author_email = :author_email, message = :message, updated_at = :updated_at WHERE id = :id'
     );
