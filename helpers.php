@@ -162,6 +162,16 @@ function format_entry_timestamp(string $iso): string
     return gmdate('Y-m-d H:i', $ts) . ' UTC';
 }
 
+function render_flash_banner(?array $flash): string
+{
+    if ($flash === null) {
+        return '';
+    }
+    $type = ($flash['type'] ?? 'info') === 'error' ? 'alert-error' : 'alert-success';
+    $text = e((string) ($flash['text'] ?? ''));
+    return '<div class="alert ' . $type . '" role="status">' . $text . '</div>';
+}
+
 function render_entry_card(array $entry, string $csrfToken): string
 {
     $id = (int) ($entry['id'] ?? 0);
