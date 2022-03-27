@@ -182,7 +182,7 @@ function render_entry_card(array $entry, string $csrfToken): string
     $updatedRaw = (string) ($entry['updated_at'] ?? '');
     $createdRaw = (string) ($entry['created_at'] ?? '');
     $emailHtml = $email !== '' ? '<span class="entry-email">' . e($email) . '</span>' : '';
-    $editedHtml = '';
+    $editedHtml = ($updatedRaw !== '' && $updatedRaw !== $createdRaw) ? '<span class="badge-muted">Edited</span>' : '';
     $token = e($csrfToken);
     return '<article class="card entry-card">'
         . '<div class="entry-head">'
