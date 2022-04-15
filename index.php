@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/repository.php';
+
+ensure_session();
+$pdo = guestbook_connect();
+$page = 1;
+$query = '';
+$result = list_entries($pdo, $page, 5, $query);
+$entries = $result['items'];
+$pagination = $result['pagination'];
+$flash = null;
+$csrfToken = '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guestbook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="page-header">
+      <div>
+        <h1>Guestbook</h1>
+      </div>
+      <a class="btn btn-primary" href="create.php">Sign Guestbook</a>
+    </header>
+    <?php if ($entries === []): ?>
+      <p>No entries yet.</p>
+    <?php else: ?>
+      <section class="entry-list">
+        <?php foreach ($entries as $entry): ?>
+          <?php echo render_entry_card($entry, $csrfToken); ?>
+        <?php endforeach; ?>
+      </section>
+    <?php endif; ?>
+  </main>
+</body>
+</html>
