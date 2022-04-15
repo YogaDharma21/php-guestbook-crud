@@ -224,3 +224,13 @@ body {
   padding: 36px 20px;
   color: var(--muted);
 }
+
+@media (max-width: 560px) {
+  .search-bar {
+    flex-direction: column;
+  }
+  .pagination {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
