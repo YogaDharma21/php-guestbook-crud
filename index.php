@@ -7,7 +7,7 @@ require_once __DIR__ . '/repository.php';
 
 ensure_session();
 $pdo = guestbook_connect();
-$page = 1;
+$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
 $query = '';
 $result = list_entries($pdo, $page, 5, $query);
 $entries = $result['items'];
@@ -39,6 +39,7 @@ $csrfToken = '';
           <?php echo render_entry_card($entry, $csrfToken); ?>
         <?php endforeach; ?>
       </section>
+      <?php echo render_pagination_nav($pagination, $query); ?>
     <?php endif; ?>
   </main>
 </body>
