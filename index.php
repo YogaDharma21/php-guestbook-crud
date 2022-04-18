@@ -8,7 +8,7 @@ require_once __DIR__ . '/repository.php';
 ensure_session();
 $pdo = guestbook_connect();
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
-$query = '';
+$query = (string) ($_GET['q'] ?? '');
 $result = list_entries($pdo, $page, 5, $query);
 $entries = $result['items'];
 $pagination = $result['pagination'];
@@ -31,6 +31,13 @@ $csrfToken = '';
       </div>
       <a class="btn btn-primary" href="create.php">Sign Guestbook</a>
     </header>
+    <form method="get" action="index.php" class="search-bar">
+      <input type="search" name="q" value="<?php echo e($query); ?>" placeholder="Search by author or message">
+      <button type="submit" class="btn">Search</button>
+      <?php if ($query !== ''): ?>
+        <a class="btn btn-ghost" href="index.php">Clear</a>
+      <?php endif; ?>
+    </form>
     <?php if ($entries === []): ?>
       <p>No entries yet.</p>
     <?php else: ?>
