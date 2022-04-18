@@ -12,7 +12,7 @@ $query = (string) ($_GET['q'] ?? '');
 $result = list_entries($pdo, $page, 5, $query);
 $entries = $result['items'];
 $pagination = $result['pagination'];
-$flash = null;
+$flash = consume_flash();
 $csrfToken = '';
 ?>
 <!DOCTYPE html>
@@ -31,6 +31,7 @@ $csrfToken = '';
       </div>
       <a class="btn btn-primary" href="create.php">Sign Guestbook</a>
     </header>
+    <?php echo render_flash_banner($flash); ?>
     <form method="get" action="index.php" class="search-bar">
       <input type="search" name="q" value="<?php echo e($query); ?>" placeholder="Search by author or message">
       <button type="submit" class="btn">Search</button>
