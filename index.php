@@ -40,7 +40,10 @@ $csrfToken = '';
       <?php endif; ?>
     </form>
     <?php if ($entries === []): ?>
-      <p>No entries yet.</p>
+      <section class="card empty-state">
+        <p>No guestbook entries match your view yet.</p>
+        <a class="btn btn-primary" href="create.php">Write the first message</a>
+      </section>
     <?php else: ?>
       <section class="entry-list">
         <?php foreach ($entries as $entry): ?>
