@@ -13,7 +13,7 @@ $result = list_entries($pdo, $page, 5, $query);
 $entries = $result['items'];
 $pagination = $result['pagination'];
 $flash = consume_flash();
-$csrfToken = '';
+$csrfToken = guestbook_csrf_token();
 ?>
 <!DOCTYPE html>
 <html lang="en">
