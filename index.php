@@ -28,6 +28,7 @@ $csrfToken = guestbook_csrf_token();
     <header class="page-header">
       <div>
         <h1>Guestbook</h1>
+        <span class="count-badge"><?php echo e((string) $pagination['total_items']); ?> entries</span>
       </div>
       <a class="btn btn-primary" href="create.php">Sign Guestbook</a>
     </header>
