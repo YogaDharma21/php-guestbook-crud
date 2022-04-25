@@ -50,19 +50,31 @@ $csrfToken = guestbook_csrf_token();
       <a class="btn btn-ghost" href="index.php">Back to Entries</a>
     </header>
     <section class="card">
+      <?php if (isset($errors['form'])): ?>
+        <div class="alert alert-error"><?php echo e($errors['form']); ?></div>
+      <?php endif; ?>
       <form method="post" action="create.php" class="stack">
         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
         <div class="field<?php echo isset($errors['author_name']) ? ' field-invalid' : ''; ?>">
           <label for="author_name">Your Name</label>
           <input id="author_name" type="text" name="author_name" maxlength="60" required value="<?php echo e($values['author_name']); ?>">
+          <?php if (isset($errors['author_name'])): ?>
+            <div class="field-error"><?php echo e($errors['author_name']); ?></div>
+          <?php endif; ?>
         </div>
         <div class="field<?php echo isset($errors['author_email']) ? ' field-invalid' : ''; ?>">
           <label for="author_email">Email (optional)</label>
           <input id="author_email" type="email" name="author_email" maxlength="120" value="<?php echo e($values['author_email']); ?>">
+          <?php if (isset($errors['author_email'])): ?>
+            <div class="field-error"><?php echo e($errors['author_email']); ?></div>
+          <?php endif; ?>
         </div>
         <div class="field<?php echo isset($errors['message']) ? ' field-invalid' : ''; ?>">
           <label for="message">Message</label>
           <textarea id="message" name="message" rows="4" maxlength="500" required><?php echo e($values['message']); ?></textarea>
+          <?php if (isset($errors['message'])): ?>
+            <div class="field-error"><?php echo e($errors['message']); ?></div>
+          <?php endif; ?>
         </div>
         <div>
           <button type="submit" class="btn btn-primary">Post Entry</button>
