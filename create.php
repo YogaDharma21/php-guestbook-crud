@@ -33,6 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $validation['data']['author_email'],
                 $validation['data']['message']
             );
+            set_flash('success', 'Guestbook entry added.');
+            redirect_to('index.php');
         }
         $errors = $validation['errors'];
     }
