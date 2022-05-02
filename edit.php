@@ -9,6 +9,9 @@ ensure_session();
 $pdo = guestbook_connect();
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 $entry = $id > 0 ? find_entry($pdo, $id) : null;
+if ($entry === null) {
+    http_response_code(404);
+}
 $errors = [];
 $values = $entry ?? ['author_name' => '', 'author_email' => '', 'message' => ''];
 
