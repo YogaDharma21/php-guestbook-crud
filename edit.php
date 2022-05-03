@@ -15,6 +15,27 @@ if ($entry === null) {
 $errors = [];
 $values = $entry ?? ['author_name' => '', 'author_email' => '', 'message' => ''];
 
+if ($entry !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $rawName = (string) ($_POST['author_name'] ?? '');
+    $rawEmail = (string) ($_POST['author_email'] ?? '');
+    $rawMessage = (string) ($_POST['message'] ?? '');
+    if ($errors === []) {
+        $validation = validate_entry_input($rawName, $rawEmail, $rawMessage);
+        if ($validation['valid']) {
+            update_entry(
+                $pdo,
+                $id,
+                $validation['data']['author_name'],
+                $validation['data']['author_email'],
+                $validation['data']['message']
+            );
+            set_flash('success', 'Guestbook entry updated.');
+            redirect_to('index.php');
+        }
+        $errors = $validation['errors'];
+    }
+}
+
 $csrfToken = guestbook_csrf_token();
 ?>
 <!DOCTYPE html>
