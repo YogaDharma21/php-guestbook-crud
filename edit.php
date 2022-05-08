@@ -16,6 +16,10 @@ $errors = [];
 $values = $entry ?? ['author_name' => '', 'author_email' => '', 'message' => ''];
 
 if ($entry !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!guestbook_verify_csrf((string) ($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        $errors['form'] = 'Invalid security token. Please reload and try again.';
+    }
     $rawName = (string) ($_POST['author_name'] ?? '');
     $rawEmail = (string) ($_POST['author_email'] ?? '');
     $rawMessage = (string) ($_POST['message'] ?? '');
