@@ -23,6 +23,11 @@ if ($entry !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $rawName = (string) ($_POST['author_name'] ?? '');
     $rawEmail = (string) ($_POST['author_email'] ?? '');
     $rawMessage = (string) ($_POST['message'] ?? '');
+    $values = [
+        'author_name' => $rawName,
+        'author_email' => $rawEmail,
+        'message' => $rawMessage,
+    ];
     if ($errors === []) {
         $validation = validate_entry_input($rawName, $rawEmail, $rawMessage);
         if ($validation['valid']) {
