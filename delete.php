@@ -15,8 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect_to('index.php');
     }
     $id = (int) ($_POST['id'] ?? 0);
-    delete_entry($pdo, $id);
-    set_flash('success', 'Entry deleted.');
+    if ($id > 0 && delete_entry($pdo, $id)) {
+        set_flash('success', 'Guestbook entry deleted.');
+    } else {
+        set_flash('error', 'Guestbook entry was not found.');
+    }
     redirect_to('index.php');
 }
 
