@@ -81,7 +81,7 @@ function compute_pagination(int $totalItems, int $page, int $perPage = 5): array
 
 function ensure_session(): void
 {
-    if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE && !headers_sent()) {
         session_start();
     }
 }
