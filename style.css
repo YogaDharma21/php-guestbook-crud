@@ -120,6 +120,18 @@ body {
   color: var(--danger);
 }
 
+.field input:focus,
+.field textarea:focus,
+.search-bar input:focus {
+  outline: 2px solid #5f6065;
+  outline-offset: 1px;
+}
+
+.field-invalid input,
+.field-invalid textarea {
+  border-color: var(--danger);
+}
+
 .entry-list {
   display: grid;
   gap: 14px;
