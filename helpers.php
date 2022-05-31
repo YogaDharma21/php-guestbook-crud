@@ -208,7 +208,7 @@ function render_pagination_nav(array $pagination, string $query = ''): string
     if ($totalPages <= 1) {
         return '';
     }
-    $qParam = '';
+    $qParam = trim($query) !== '' ? '&q=' . urlencode(trim($query)) : '';
     $parts = ['<nav class="pagination" aria-label="Guestbook pages">'];
     if (!empty($pagination['has_prev'])) {
         $prev = (int) $pagination['prev_page'];
