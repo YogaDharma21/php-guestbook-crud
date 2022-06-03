@@ -8,7 +8,7 @@ require_once __DIR__ . '/repository.php';
 ensure_session();
 $pdo = guestbook_connect();
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
-$query = (string) ($_GET['q'] ?? '');
+$query = normalize_text((string) ($_GET['q'] ?? ''));
 $result = list_entries($pdo, $page, 5, $query);
 $entries = $result['items'];
 $pagination = $result['pagination'];
