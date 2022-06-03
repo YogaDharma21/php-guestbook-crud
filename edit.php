@@ -7,7 +7,9 @@ require_once __DIR__ . '/repository.php';
 
 ensure_session();
 $pdo = guestbook_connect();
-$id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+$rawId = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['id'] ?? null) : ($_GET['id'] ?? null);
+$validatedId = filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$id = is_int($validatedId) ? $validatedId : 0;
 $entry = $id > 0 ? find_entry($pdo, $id) : null;
 if ($entry === null) {
     http_response_code(404);
