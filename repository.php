@@ -57,7 +57,7 @@ function count_entries(PDO $pdo, string $search = ''): int
 
 function list_entries(PDO $pdo, int $page = 1, int $perPage = 5, string $search = ''): array
 {
-    $safePerPage = $perPage;
+    $safePerPage = max(1, min(50, $perPage));
     $total = count_entries($pdo, $search);
     $pagination = compute_pagination($total, $page, $safePerPage);
     $clause = build_search_clause($search);
