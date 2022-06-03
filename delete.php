@@ -14,7 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('error', 'Invalid security token.');
         redirect_to('index.php');
     }
-    $id = (int) ($_POST['id'] ?? 0);
+    $validatedId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $id = is_int($validatedId) ? $validatedId : 0;
     if ($id > 0 && delete_entry($pdo, $id)) {
         set_flash('success', 'Guestbook entry deleted.');
     } else {
