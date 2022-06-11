@@ -26,8 +26,11 @@ $tempDb = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'guestbook_test_' . bin2hex
 try {
 } finally {
     $pdo = null;
-    if (is_file($tempDb)) {
-        @unlink($tempDb);
+    gc_collect_cycles();
+    foreach ([$tempDb, $tempDb . '-wal', $tempDb . '-shm', $tempDb . '-journal'] as $artifact) {
+        if (is_file($artifact)) {
+            unlink($artifact);
+        }
     }
 }
 
