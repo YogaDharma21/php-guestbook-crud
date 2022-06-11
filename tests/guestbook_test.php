@@ -24,6 +24,10 @@ function gb_assert_same(mixed $expected, mixed $actual, string $label): void
 
 $tempDb = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'guestbook_test_' . bin2hex(random_bytes(6)) . '.sqlite';
 try {
+    $pdo = guestbook_connect($tempDb);
+    gb_assert(is_file($tempDb), 'Temp SQLite DB created in sys_get_temp_dir');
+    $tableCount = (int) $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'entries'")->fetchColumn();
+    gb_assert_same(1, $tableCount, 'entries table exists');
 } finally {
     $pdo = null;
     gc_collect_cycles();
