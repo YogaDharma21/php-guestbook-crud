@@ -28,6 +28,8 @@ try {
     gb_assert(is_file($tempDb), 'Temp SQLite DB created in sys_get_temp_dir');
     $tableCount = (int) $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'entries'")->fetchColumn();
     gb_assert_same(1, $tableCount, 'entries table exists');
+    $fkMode = (int) $pdo->query('PRAGMA foreign_keys')->fetchColumn();
+    gb_assert_same(1, $fkMode, 'foreign_keys pragma enabled');
 } finally {
     $pdo = null;
     gc_collect_cycles();
