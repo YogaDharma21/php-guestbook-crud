@@ -30,6 +30,12 @@ try {
     gb_assert_same(1, $tableCount, 'entries table exists');
     $fkMode = (int) $pdo->query('PRAGMA foreign_keys')->fetchColumn();
     gb_assert_same(1, $fkMode, 'foreign_keys pragma enabled');
+    $badEmpty = validate_entry_input('', '', 'Hello world');
+    gb_assert(!$badEmpty['valid'] && isset($badEmpty['errors']['author_name']), 'Empty author rejected');
+    $badShort = validate_entry_input('A', '', 'Hello world');
+    gb_assert(!$badShort['valid'] && isset($badShort['errors']['author_name']), '1-char author rejected');
+    $badLong = validate_entry_input(str_repeat('x', 61), '', 'Hello world');
+    gb_assert(!$badLong['valid'] && isset($badLong['errors']['author_name']), '61-char author rejected');
 } finally {
     $pdo = null;
     gc_collect_cycles();
