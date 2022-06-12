@@ -36,6 +36,12 @@ try {
     gb_assert(!$badShort['valid'] && isset($badShort['errors']['author_name']), '1-char author rejected');
     $badLong = validate_entry_input(str_repeat('x', 61), '', 'Hello world');
     gb_assert(!$badLong['valid'] && isset($badLong['errors']['author_name']), '61-char author rejected');
+    $badEmail = validate_entry_input('Rina', 'not-an-email', 'Hello there');
+    gb_assert(!$badEmail['valid'] && isset($badEmail['errors']['author_email']), 'Invalid email rejected');
+    $okNoEmail = validate_entry_input('Rina', '   ', 'Hello there');
+    gb_assert($okNoEmail['valid'], 'Blank email allowed');
+    $okEmail = validate_entry_input('Rina', 'RINA@Example.COM', 'Hello there');
+    gb_assert($okEmail['valid'] && $okEmail['data']['author_email'] === 'rina@example.com', 'Valid email lowercased');
 } finally {
     $pdo = null;
     gc_collect_cycles();
