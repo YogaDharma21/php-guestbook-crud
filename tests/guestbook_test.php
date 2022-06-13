@@ -42,6 +42,12 @@ try {
     gb_assert($okNoEmail['valid'], 'Blank email allowed');
     $okEmail = validate_entry_input('Rina', 'RINA@Example.COM', 'Hello there');
     gb_assert($okEmail['valid'] && $okEmail['data']['author_email'] === 'rina@example.com', 'Valid email lowercased');
+    $badMsg = validate_entry_input('Rina', '', 'Hi');
+    gb_assert(!$badMsg['valid'] && isset($badMsg['errors']['message']), 'Short message rejected');
+    $badMsgLong = validate_entry_input('Rina', '', str_repeat('a', 501));
+    gb_assert(!$badMsgLong['valid'] && isset($badMsgLong['errors']['message']), '501-char message rejected');
+    $norm = validate_entry_input("  Rina  ", '', "Line1\r\nLine2");
+    gb_assert($norm['valid'] && $norm['data']['message'] === "Line1\nLine2", 'CRLF normalized');
 } finally {
     $pdo = null;
     gc_collect_cycles();
