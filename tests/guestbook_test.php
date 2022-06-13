@@ -48,6 +48,10 @@ try {
     gb_assert(!$badMsgLong['valid'] && isset($badMsgLong['errors']['message']), '501-char message rejected');
     $norm = validate_entry_input("  Rina  ", '', "Line1\r\nLine2");
     gb_assert($norm['valid'] && $norm['data']['message'] === "Line1\nLine2", 'CRLF normalized');
+    $id1 = create_entry($pdo, 'Alice', 'alice@example.com', 'First entry here', '2022-05-01T10:00:00Z');
+    gb_assert($id1 > 0, 'create_entry returns positive id');
+    $found = find_entry($pdo, $id1);
+    gb_assert($found !== null && $found['author_name'] === 'Alice', 'find_entry returns saved row');
 } finally {
     $pdo = null;
     gc_collect_cycles();
