@@ -52,6 +52,12 @@ try {
     gb_assert($id1 > 0, 'create_entry returns positive id');
     $found = find_entry($pdo, $id1);
     gb_assert($found !== null && $found['author_name'] === 'Alice', 'find_entry returns saved row');
+    $updated = update_entry($pdo, $id1, 'Alice Tan', 'alice@example.com', 'Edited message body', '2022-05-01T12:00:00Z');
+    gb_assert($updated, 'update_entry returns true on existing row');
+    $afterEdit = find_entry($pdo, $id1);
+    gb_assert_same('Alice Tan', $afterEdit['author_name'], 'Author name updated');
+    gb_assert_same('2022-05-01T10:00:00Z', $afterEdit['created_at'], 'created_at preserved on update');
+    gb_assert_same('2022-05-01T12:00:00Z', $afterEdit['updated_at'], 'updated_at refreshed on update');
 } finally {
     $pdo = null;
     gc_collect_cycles();
