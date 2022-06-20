@@ -61,6 +61,11 @@ try {
     gb_assert(!update_entry($pdo, 999999, 'Nobody', '', 'Missing'), 'update_entry false for missing id');
     gb_assert(!delete_entry($pdo, 999999), 'delete_entry false for missing id');
     gb_assert(find_entry($pdo, 0) === null, 'find_entry returns null for non-positive id');
+    $id2 = create_entry($pdo, 'Bob', '', 'Second entry stays', '2022-05-01T10:05:00Z');
+    gb_assert(delete_entry($pdo, $id1), 'delete_entry removes target row');
+    gb_assert(find_entry($pdo, $id1) === null, 'Deleted entry no longer exists');
+    gb_assert(find_entry($pdo, $id2) !== null, 'Sibling entry remains intact');
+    delete_entry($pdo, $id2);
 } finally {
     $pdo = null;
     gc_collect_cycles();
