@@ -58,6 +58,9 @@ try {
     gb_assert_same('Alice Tan', $afterEdit['author_name'], 'Author name updated');
     gb_assert_same('2022-05-01T10:00:00Z', $afterEdit['created_at'], 'created_at preserved on update');
     gb_assert_same('2022-05-01T12:00:00Z', $afterEdit['updated_at'], 'updated_at refreshed on update');
+    gb_assert(!update_entry($pdo, 999999, 'Nobody', '', 'Missing'), 'update_entry false for missing id');
+    gb_assert(!delete_entry($pdo, 999999), 'delete_entry false for missing id');
+    gb_assert(find_entry($pdo, 0) === null, 'find_entry returns null for non-positive id');
 } finally {
     $pdo = null;
     gc_collect_cycles();
