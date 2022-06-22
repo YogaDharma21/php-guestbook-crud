@@ -66,6 +66,13 @@ try {
     gb_assert(find_entry($pdo, $id1) === null, 'Deleted entry no longer exists');
     gb_assert(find_entry($pdo, $id2) !== null, 'Sibling entry remains intact');
     delete_entry($pdo, $id2);
+    $pgEdge = compute_pagination(12, 99, 5);
+    gb_assert_same(3, $pgEdge['total_pages'], '12 items at 5 per page gives 3 pages');
+    gb_assert_same(3, $pgEdge['current_page'], 'High page clamps to last page');
+    gb_assert_same(10, $pgEdge['offset'], 'Page 3 offset equals 10');
+    $pgZero = compute_pagination(0, 0, 5);
+    gb_assert_same(1, $pgZero['current_page'], 'Page 0 clamps to 1');
+    gb_assert(!$pgZero['has_next'] && !$pgZero['has_prev'], 'Empty list has no prev or next');
 } finally {
     $pdo = null;
     gc_collect_cycles();
