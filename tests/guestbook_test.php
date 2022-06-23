@@ -73,6 +73,16 @@ try {
     $pgZero = compute_pagination(0, 0, 5);
     gb_assert_same(1, $pgZero['current_page'], 'Page 0 clamps to 1');
     gb_assert(!$pgZero['has_next'] && !$pgZero['has_prev'], 'Empty list has no prev or next');
+    for ($i = 1; $i <= 12; $i++) {
+        $ts = sprintf('2022-05-%02dT08:00:00Z', $i);
+        create_entry($pdo, 'Guest ' . $i, '', 'Message number ' . $i, $ts);
+    }
+    $page1 = list_entries($pdo, 1, 5);
+    gb_assert_same(5, count($page1['items']), 'Page 1 returns 5 rows');
+    gb_assert_same('Guest 12', $page1['items'][0]['author_name'], 'Newest row first on page 1');
+    $page3 = list_entries($pdo, 3, 5);
+    gb_assert_same(2, count($page3['items']), 'Page 3 returns remaining 2 rows');
+    gb_assert_same('Guest 1', $page3['items'][1]['author_name'], 'Oldest row last on page 3');
 } finally {
     $pdo = null;
     gc_collect_cycles();
