@@ -83,6 +83,10 @@ try {
     $page3 = list_entries($pdo, 3, 5);
     gb_assert_same(2, count($page3['items']), 'Page 3 returns remaining 2 rows');
     gb_assert_same('Guest 1', $page3['items'][1]['author_name'], 'Oldest row last on page 3');
+    create_entry($pdo, 'Nadia', '', 'Loved the clean SQLite guestbook', '2022-05-20T09:00:00Z');
+    $foundSearch = list_entries($pdo, 1, 5, 'SQLite');
+    gb_assert_same(1, count($foundSearch['items']), 'Search matches message text');
+    gb_assert_same('Nadia', $foundSearch['items'][0]['author_name'], 'Search returns Nadia row');
 } finally {
     $pdo = null;
     gc_collect_cycles();
