@@ -87,6 +87,11 @@ try {
     $foundSearch = list_entries($pdo, 1, 5, 'SQLite');
     gb_assert_same(1, count($foundSearch['items']), 'Search matches message text');
     gb_assert_same('Nadia', $foundSearch['items'][0]['author_name'], 'Search returns Nadia row');
+    create_entry($pdo, 'WildCard', '', '100% tested_value!', '2022-05-21T09:00:00Z');
+    $pctSearch = list_entries($pdo, 1, 5, '100%');
+    gb_assert_same(1, count($pctSearch['items']), 'Literal percent matches only matching row');
+    $underscoreSearch = list_entries($pdo, 1, 5, 'tested_value');
+    gb_assert_same(1, count($underscoreSearch['items']), 'Literal underscore matches only matching row');
 } finally {
     $pdo = null;
     gc_collect_cycles();
