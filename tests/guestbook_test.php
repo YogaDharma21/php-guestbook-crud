@@ -92,6 +92,11 @@ try {
     gb_assert_same(1, count($pctSearch['items']), 'Literal percent matches only matching row');
     $underscoreSearch = list_entries($pdo, 1, 5, 'tested_value');
     gb_assert_same(1, count($underscoreSearch['items']), 'Literal underscore matches only matching row');
+    $xss = '<script>alert("xss")</script> & \'test\'';
+    $escaped = e($xss);
+    gb_assert(!str_contains($escaped, '<script>'), 'e() escapes script opening tag');
+    gb_assert(str_contains($escaped, '&quot;xss&quot;'), 'e() escapes double quotes');
+    gb_assert(str_contains($escaped, '&#039;test&#039;'), 'e() escapes single quotes');
 } finally {
     $pdo = null;
     gc_collect_cycles();
