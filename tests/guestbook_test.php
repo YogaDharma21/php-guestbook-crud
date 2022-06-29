@@ -97,6 +97,12 @@ try {
     gb_assert(!str_contains($escaped, '<script>'), 'e() escapes script opening tag');
     gb_assert(str_contains($escaped, '&quot;xss&quot;'), 'e() escapes double quotes');
     gb_assert(str_contains($escaped, '&#039;test&#039;'), 'e() escapes single quotes');
+    $xssId = create_entry($pdo, '<b>Eve</b>', 'eve@example.com', '<img src=x onerror=alert(1)>', '2022-05-22T09:00:00Z');
+    $xssRow = find_entry($pdo, $xssId);
+    $cardHtml = render_entry_card($xssRow, 'tok"123');
+    gb_assert(!str_contains($cardHtml, '<img '), 'render_entry_card escapes message HTML');
+    gb_assert(!str_contains($cardHtml, '<b>Eve</b>'), 'render_entry_card escapes author HTML');
+    gb_assert(str_contains($cardHtml, '&lt;img src=x onerror=alert(1)&gt;'), 'Escaped payload rendered safely');
 } finally {
     $pdo = null;
     gc_collect_cycles();
