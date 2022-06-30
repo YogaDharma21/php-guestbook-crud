@@ -103,6 +103,9 @@ try {
     gb_assert(!str_contains($cardHtml, '<img '), 'render_entry_card escapes message HTML');
     gb_assert(!str_contains($cardHtml, '<b>Eve</b>'), 'render_entry_card escapes author HTML');
     gb_assert(str_contains($cardHtml, '&lt;img src=x onerror=alert(1)&gt;'), 'Escaped payload rendered safely');
+    $navHtml = render_pagination_nav(['total_pages' => 3, 'current_page' => 2, 'has_prev' => true, 'has_next' => true, 'prev_page' => 1, 'next_page' => 3], 'hello world');
+    gb_assert(str_contains($navHtml, 'page=1&q=hello+world'), 'Pagination nav preserves encoded search query');
+    gb_assert(str_contains($navHtml, 'Page 2 of 3'), 'Pagination status shows current and total');
 } finally {
     $pdo = null;
     gc_collect_cycles();
