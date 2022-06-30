@@ -106,6 +106,12 @@ try {
     $navHtml = render_pagination_nav(['total_pages' => 3, 'current_page' => 2, 'has_prev' => true, 'has_next' => true, 'prev_page' => 1, 'next_page' => 3], 'hello world');
     gb_assert(str_contains($navHtml, 'page=1&q=hello+world'), 'Pagination nav preserves encoded search query');
     gb_assert(str_contains($navHtml, 'Page 2 of 3'), 'Pagination status shows current and total');
+    $sess = [];
+    $tok = guestbook_csrf_token($sess);
+    gb_assert(strlen($tok) === 64, 'CSRF token is 64 hex chars');
+    gb_assert(guestbook_verify_csrf($tok, $sess), 'Valid CSRF token passes');
+    gb_assert(!guestbook_verify_csrf('wrong', $sess), 'Mismatched CSRF token fails');
+    gb_assert(!guestbook_verify_csrf('', $sess), 'Empty CSRF token fails');
 } finally {
     $pdo = null;
     gc_collect_cycles();
