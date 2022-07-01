@@ -112,6 +112,11 @@ try {
     gb_assert(guestbook_verify_csrf($tok, $sess), 'Valid CSRF token passes');
     gb_assert(!guestbook_verify_csrf('wrong', $sess), 'Mismatched CSRF token fails');
     gb_assert(!guestbook_verify_csrf('', $sess), 'Empty CSRF token fails');
+    $payload = "'; DROP TABLE entries; --";
+    $sqliId = create_entry($pdo, $payload, '', $payload, '2022-05-23T09:00:00Z');
+    gb_assert(find_entry($pdo, $sqliId)['author_name'] === $payload, 'Prepared statement stores SQL payload literally');
+    $sqliSearch = list_entries($pdo, 1, 5, $payload);
+    gb_assert_same(1, count($sqliSearch['items']), 'Prepared search handles SQL payload safely');
 } finally {
     $pdo = null;
     gc_collect_cycles();
