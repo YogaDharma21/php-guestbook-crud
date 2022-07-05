@@ -117,6 +117,11 @@ try {
     gb_assert(find_entry($pdo, $sqliId)['author_name'] === $payload, 'Prepared statement stores SQL payload literally');
     $sqliSearch = list_entries($pdo, 1, 5, $payload);
     gb_assert_same(1, count($sqliSearch['items']), 'Prepared search handles SQL payload safely');
+    $flashSession = [];
+    set_flash('success', 'Saved!', $flashSession);
+    $popped = consume_flash($flashSession);
+    gb_assert_same('Saved!', $popped['text'], 'Flash text returned once');
+    gb_assert(consume_flash($flashSession) === null, 'Flash cleared after consume');
 } finally {
     $pdo = null;
     gc_collect_cycles();
