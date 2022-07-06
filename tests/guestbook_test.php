@@ -126,6 +126,9 @@ try {
     gb_assert($utf8Valid['valid'], 'Multi-byte friendly validator accepts names');
     $mbId = create_entry($pdo, 'Sora', '', 'Cafe menu notes', '2022-05-24T09:00:00Z');
     gb_assert(find_entry($pdo, $mbId) !== null, 'UTF-8 entry persisted');
+    $banner = render_flash_banner(['type' => 'error', 'text' => 'Bad <input>']);
+    gb_assert(str_contains($banner, 'alert-error') && str_contains($banner, 'Bad &lt;input&gt;'), 'Flash banner escapes HTML');
+    gb_assert_same('', render_flash_banner(null), 'Null flash renders empty string');
 } finally {
     $pdo = null;
     gc_collect_cycles();
