@@ -122,6 +122,10 @@ try {
     $popped = consume_flash($flashSession);
     gb_assert_same('Saved!', $popped['text'], 'Flash text returned once');
     gb_assert(consume_flash($flashSession) === null, 'Flash cleared after consume');
+    $utf8Valid = validate_entry_input('Hana Sato', '', 'Konbanwa');
+    gb_assert($utf8Valid['valid'], 'Multi-byte friendly validator accepts names');
+    $mbId = create_entry($pdo, 'Sora', '', 'Cafe menu notes', '2022-05-24T09:00:00Z');
+    gb_assert(find_entry($pdo, $mbId) !== null, 'UTF-8 entry persisted');
 } finally {
     $pdo = null;
     gc_collect_cycles();
