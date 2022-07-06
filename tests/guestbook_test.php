@@ -129,6 +129,8 @@ try {
     $banner = render_flash_banner(['type' => 'error', 'text' => 'Bad <input>']);
     gb_assert(str_contains($banner, 'alert-error') && str_contains($banner, 'Bad &lt;input&gt;'), 'Flash banner escapes HTML');
     gb_assert_same('', render_flash_banner(null), 'Null flash renders empty string');
+    $fmt = format_entry_timestamp('2022-05-24T09:30:00Z');
+    gb_assert_same('2022-05-24 09:30 UTC', $fmt, 'Entry timestamp formatted cleanly');
 } finally {
     $pdo = null;
     gc_collect_cycles();
