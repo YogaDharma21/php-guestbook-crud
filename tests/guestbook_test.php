@@ -131,6 +131,10 @@ try {
     gb_assert_same('', render_flash_banner(null), 'Null flash renders empty string');
     $fmt = format_entry_timestamp('2022-05-24T09:30:00Z');
     gb_assert_same('2022-05-24 09:30 UTC', $fmt, 'Entry timestamp formatted cleanly');
+    $byAuthor = list_entries($pdo, 1, 5, 'Hana');
+    gb_assert_same(0, count($byAuthor['items']), 'Non-matching author search returns zero items');
+    $bySora = list_entries($pdo, 1, 5, 'Sora');
+    gb_assert_same(1, count($bySora['items']), 'Author name search matches Sora');
 } finally {
     $pdo = null;
     gc_collect_cycles();
