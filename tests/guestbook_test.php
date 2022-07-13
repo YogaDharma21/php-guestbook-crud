@@ -135,6 +135,9 @@ try {
     gb_assert_same(0, count($byAuthor['items']), 'Non-matching author search returns zero items');
     $bySora = list_entries($pdo, 1, 5, 'Sora');
     gb_assert_same(1, count($bySora['items']), 'Author name search matches Sora');
+    update_entry($pdo, $mbId, 'Sora', '', 'Updated cafe notes', '2022-05-24T11:00:00Z');
+    $editedCard = render_entry_card(find_entry($pdo, $mbId), 'tok');
+    gb_assert(str_contains($editedCard, 'Edited'), 'Edited badge rendered after updated_at changes');
 } finally {
     $pdo = null;
     gc_collect_cycles();
