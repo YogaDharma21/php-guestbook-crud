@@ -12,3 +12,9 @@ PHP 8+ and PDO SQLite guestbook web application with server-side validation, pag
 - `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` output escaping via `e()` on all rendered fields.
 - Timing-safe session CSRF tokens verified on create, edit, and delete POST handlers.
 - Author name (2-60 chars), optional email format check, and message (3-500 chars) validation.
+
+## Pages and Routes
+- `index.php`: Paginated entry list (5 per page), keyword search, flash messages, and delete controls.
+- `create.php`: Create form with sticky input values and per-field validation errors.
+- `edit.php`: Load existing entry by ID (with 404 handling) and persist validated edits.
+- `delete.php`: CSRF-verified POST deletion with GET confirmation fallback.
