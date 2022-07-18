@@ -18,3 +18,9 @@ PHP 8+ and PDO SQLite guestbook web application with server-side validation, pag
 - `create.php`: Create form with sticky input values and per-field validation errors.
 - `edit.php`: Load existing entry by ID (with 404 handling) and persist validated edits.
 - `delete.php`: CSRF-verified POST deletion with GET confirmation fallback.
+
+## Run Locally and Test
+```bash
+php -S localhost:8000
+php tests/guestbook_test.php
+```
